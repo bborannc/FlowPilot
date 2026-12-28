@@ -42,6 +42,10 @@ Veritabanı şema yönetimi ve versiyon kontrolü **Flyway** ile otomatize edilm
 
 ### Migration Dosya Yapısı
 
+V3, V4 ve V7 yalnızca local/test profillerinde db/seed klasöründen yüklenir. V6 tüm ortamlarda IT_SUPPORT rolünü ekler. V7 yalnızca boş parolaları doldurur. Yerel örnek giriş için `boran.employee@company.com` ve `FlowPilotDev!42` kullanın. Profil başına ayrı veritabanı kullanın.
+
+Eski üretim veritabanlarında V3/V4 uygulanmışsa yeni yapılandırma öncesinde Flyway geçmişini ve örnek hesapları inceleyin. Dosyaları taşımak mevcut kayıtları silmez ve eksik migration doğrulama hatası oluşabilir.
+
 * **`V1__init_schema.sql`**: Veritabanı tablolarının (`departments`, `roles`, `employees`, `requests`, `request_details`, `approval_steps`, `approval_histories`), `FOREIGN KEY` ilişkilerinin, performans indekslerinin ve kısıtlamaların (Constraints) tanımlandığı ana DDL script'idir.
 * **`V2__insert_lookup_data.sql`**: Üretim (Production) ortamı için zorunlu olan temel statik tanım verilerini (`departments` ve `roles`) içerir.
 * **`V3__insert_dev_seed_data.sql`**: Yalnızca `local` ve `test` ortamlarında kullanılacak örnek test kullanıcılarını (Yönetici, İK, Finans, Çalışan) içerir. Hardcoded ID kullanımı yerine ilişkiler `email` ve `name` alanları üzerinden **alt sorgular (subqueries)** ile dinamik olarak bağlanmıştır.

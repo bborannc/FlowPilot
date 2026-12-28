@@ -14,9 +14,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(properties = {
         "spring.flyway.enabled=true",
-        "spring.flyway.locations=classpath:db/migration",
         "JWT_SECRET=XFh7Nb1zKBlQPMWrspIZs6ei78CavxdZpo0wPfsElbE="
 })
 @Testcontainers
@@ -47,7 +47,7 @@ class FlywayMigrationIntegrationTest {
         if (flyway == null) {
             flyway = Flyway.configure()
                     .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
-                    .locations("classpath:db/migration")
+                    .locations("classpath:db/migration", "classpath:db/seed")
                     .load();
             flyway.migrate();
         }

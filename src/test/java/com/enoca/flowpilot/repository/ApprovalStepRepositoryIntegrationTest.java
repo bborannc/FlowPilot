@@ -6,6 +6,11 @@ import com.enoca.flowpilot.core.entities.Request;
 import com.enoca.flowpilot.core.entities.Role;
 import com.enoca.flowpilot.core.enums.ApprovalStepStatus;
 import jakarta.persistence.EntityManager;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "JWT_SECRET=MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=",
         "spring.flyway.enabled=true"
 })
+@AutoConfigureMockMvc
 @Testcontainers
 @Transactional
 class ApprovalStepRepositoryIntegrationTest {
@@ -59,6 +65,33 @@ class ApprovalStepRepositoryIntegrationTest {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Test
+    void onlyOwnerAndAssignedApproverCanReadDetailsAndHistory() throws Exception {
+        List<Employee> employees = entityManager.createQuery("select e from Employee e order by e.id", Employee.class)
+                .setMaxResults(3).getResultList();
+        Employee owner = employees.get(0);
+        Employee approver = employees.get(1);
+        Long outsiderId = employees.get(2).getId();
+        Request request = Request.builder().employee(owner).requestType(RequestType.values()[0])
+                .status(RequestStatus.APPROVED).priority(RequestPriority.MEDIUM).build();
+        entityManager.persist(request);
+        saveStep(request, approver, approver.getRole(), ApprovalStepStatus.APPROVED, 1);
+        entityManager.flush();
+        entityManager.clear();
+
+        for (String url : List.of("/api/requests/{id}", "/api/approvals/requests/{id}/history")) {
+            for (Long id : List.of(owner.getId(), approver.getId())) {
+                mvc.perform(get(url, request.getId()).with(jwt().jwt(j -> j.claim("employeeId", id))))
+                        .andExpect(status().isOk());
+            }
+            mvc.perform(get(url, request.getId()).with(jwt().jwt(j -> j.claim("employeeId", outsiderId))))
+                    .andExpect(status().isForbidden());
+        }
+    }
 
     @Test
     void sorguCalisanRolVeDurumFiltreleriniDogruUygulamali() {

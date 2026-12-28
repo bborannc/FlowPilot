@@ -22,10 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.enoca.flowpilot.security.ApprovalAuthorizationService;
 import com.enoca.flowpilot.security.CurrentUserService;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Objects;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -276,23 +273,7 @@ public class ApprovalServiceImpl implements ApprovalService {
                         )
                 );
 
-        // 2. Giriş yapan çalışanın ID'sini JWT'den al.
-        Long currentEmployeeId = currentUserService.getCurrentEmployeeId();
-
-        // 3. Çalışan yalnızca kendi talebinin geçmişini görüntüleyebilir.
-        if (request.getEmployee() == null
-                || !Objects.equals(
-                request.getEmployee().getId(),
-                currentEmployeeId
-        )) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Bu talebin onay geçmişini görüntüleme yetkiniz yok."
-            );
-        }
-
-        // 4. Yetki kontrolünden sonra geçmiş kayıtlarını getir.
+        approvalAuthorizationService.assertCanView(request);
         return historyRepository
                 .findByRequestIdOrderByActionDateAsc(requestId)
                 .stream()

@@ -1,5 +1,9 @@
 package com.enoca.flowpilot.core.exceptions;
 
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+
 import com.enoca.flowpilot.dto.response.ErrorResponseDto;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -72,6 +76,21 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(),
                 null
         );
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponseDto> authenticationFailed(HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, "E-posta veya parola hatalı.", request.getRequestURI(), null);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponseDto> accessDenied(HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.FORBIDDEN, "Bu işlem için yetkiniz yok.", request.getRequestURI(), null);
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, IllegalArgumentException.class})
+    public ResponseEntity<ErrorResponseDto> invalidRequest(HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Geçersiz istek.", request.getRequestURI(), null);
     }
 
     @ExceptionHandler(Exception.class)

@@ -3,6 +3,8 @@ package com.enoca.flowpilot.security;
 import com.enoca.flowpilot.core.entities.ApprovalStep;
 import com.enoca.flowpilot.core.entities.Employee;
 import com.enoca.flowpilot.core.entities.Role;
+import com.enoca.flowpilot.core.entities.Request;
+import org.junit.jupiter.api.BeforeEach;
 import com.enoca.flowpilot.service.EmployeeService;
 
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,33 @@ class ApprovalAuthorizationServiceTest {
 
     @Mock
     private Role currentRole;
+
+    private final Request request = Request.builder().employee(Employee.builder().id(99L).build()).build();
+
+    @BeforeEach
+    void linkStep() {
+        org.mockito.Mockito.lenient().when(step.getRequest()).thenReturn(request);
+    }
+
+    @Test
+    void ownerCanReadButCannotActEvenWhenAssigned() {
+        when(currentUserService.getCurrentEmployeeId()).thenReturn(99L);
+        ApprovalStep ownStep = ApprovalStep.builder().request(request).assignedEmployee(request.getEmployee()).build();
+        assertDoesNotThrow(() -> authorizationService.assertCanView(request));
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+                () -> authorizationService.assertCanActOnStep(ownStep)).getStatusCode().value());
+    }
+
+    @Test
+    void assignedApproverCanReadCompletedStepButOtherEmployeesCannot() {
+        request.getSteps().add(ApprovalStep.builder()
+                .assignedEmployee(Employee.builder().id(4L).build())
+                .status(com.enoca.flowpilot.core.enums.ApprovalStepStatus.APPROVED).build());
+        when(currentUserService.getCurrentEmployeeId()).thenReturn(4L, 5L);
+        assertDoesNotThrow(() -> authorizationService.assertCanView(request));
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+                () -> authorizationService.assertCanView(request)).getStatusCode().value());
+    }
 
     @Test
     void kendisineAtananCalisanOnayAdimindaIslemYapabilmeli() {

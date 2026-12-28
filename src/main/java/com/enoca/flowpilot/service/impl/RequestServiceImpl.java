@@ -13,6 +13,7 @@ import com.enoca.flowpilot.dto.response.RequestResponseDto;
 import com.enoca.flowpilot.mapper.RequestMapper;
 import com.enoca.flowpilot.repository.RequestRepository;
 import com.enoca.flowpilot.security.CurrentUserService;
+import com.enoca.flowpilot.security.ApprovalAuthorizationService;
 import com.enoca.flowpilot.service.ApprovalService;
 import com.enoca.flowpilot.service.EmployeeService;
 import com.enoca.flowpilot.service.RequestService;
@@ -35,6 +36,7 @@ public class RequestServiceImpl implements RequestService {
     private final ApprovalService approvalService;
     private final ApprovalPolicyRegistry policyRegistry;
     private final CurrentUserService currentUserService;
+    private final ApprovalAuthorizationService approvalAuthorizationService;
 
     @Override
     @Transactional
@@ -134,11 +136,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     @Transactional(readOnly = true)
     public RequestResponseDto getRequestDetails(Long requestId) {
-
-        // Giriş yapan kullanıcının ID'si JWT üzerinden alınır.
-        Long currentEmployeeId = currentUserService.getCurrentEmployeeId();
-
-        // Talep bulunamazsa mevcut 404 mekanizması çalışır.
         Request request = requestRepository.findByIdWithDetailsAndSteps(requestId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -146,14 +143,7 @@ public class RequestServiceImpl implements RequestService {
                         )
                 );
 
-        // Talep sahibinin ID'si ile giriş yapan kullanıcının ID'si karşılaştırılır.
-        if (!request.getEmployee().getId().equals(currentEmployeeId)) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.FORBIDDEN,
-                    "Bu talebi görüntüleme yetkiniz yok."
-            );
-        }
-
+        approvalAuthorizationService.assertCanView(request);
         return RequestMapper.toDto(request);
     }
 

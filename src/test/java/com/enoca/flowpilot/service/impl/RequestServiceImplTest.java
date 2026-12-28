@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.springframework.web.server.ResponseStatusException;
 
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -44,8 +43,14 @@ class RequestServiceImplTest {
     @Mock
     private CurrentUserService currentUserService;
 
-    @InjectMocks
     private RequestServiceImpl requestService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        var authorization = new com.enoca.flowpilot.security.ApprovalAuthorizationService(currentUserService, employeeService);
+        requestService = new RequestServiceImpl(requestRepository, employeeService, approvalService,
+                policyRegistry, currentUserService, authorization);
+    }
 
     @Test
     void baskaCalisaninTalebiGoruntulenememeli() {

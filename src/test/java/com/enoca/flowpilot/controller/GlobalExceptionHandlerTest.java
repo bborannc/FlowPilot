@@ -30,6 +30,16 @@ class GlobalExceptionHandlerTest {
     @RequestMapping("/test/exceptions")
     static class ExceptionTestController {
 
+        @GetMapping("/denied")
+        public void denied() {
+            throw new org.springframework.security.access.AccessDeniedException("denied");
+        }
+
+        @GetMapping("/argument")
+        public void invalidArgument() {
+            throw new IllegalArgumentException();
+        }
+
         @GetMapping("/not-found")
         public void throwNotFound() {
             throw new ResourceNotFoundException("Kayıt bulunamadı: 404");
@@ -56,6 +66,16 @@ class GlobalExceptionHandlerTest {
                     "Bu onay adımında işlem yapma yetkiniz yok."
             );
         }
+    }
+
+    @Test
+    void accessDeniedReturnsForbidden() throws Exception {
+        mockMvc.perform(get("/test/exceptions/denied")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void illegalArgumentReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/test/exceptions/argument")).andExpect(status().isBadRequest());
     }
 
     @BeforeEach

@@ -25,6 +25,10 @@ public class JwtService {
     @Value("${security.jwt.expiration}")
     private long expirationSeconds;
 
+    public long getExpirationSeconds() {
+        return expirationSeconds;
+    }
+
     public String generateToken(CustomUserDetails userDetails) {
 
         Instant now = Instant.now();

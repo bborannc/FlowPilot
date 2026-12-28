@@ -17,6 +17,12 @@ FlowPilot, kurum içi dinamik onay süreçlerini (Satın Alma, İzin, Harcama vb
 
 ---
 
+## JWT ve çalışma profilleri
+
+Tüm profillerde JWT_SECRET ortam değişkenine en az 32 rastgele baytın Base64 karşılığını verin (örneğin `openssl rand -base64 32`). Anahtarı repoya eklemeyin. JWT_EXPIRATION saniye cinsindendir ve varsayılanı 3600 saniyedir. POST /api/auth/login yanıtındaki expiresIn aynı süreyi gösterir.
+
+Yerel geliştirme için SPRING_PROFILES_ACTIVE=local ayarlayın. Swagger UI ve OpenAPI belgeleri yalnızca local profilinde açıktır.
+
 ## ⚙️ Uygulama Konfigürasyonu ve Ortam Değişkenleri (Environment Variables)
 
 Güvenlik standartları gereği (12-Factor App) veritabanı bağlantı bilgileri kod içerisine hardcode yazılmamış, ortam değişkenleri (Environment Variables) üzerinden okunacak şekilde yapılandırılmıştır.

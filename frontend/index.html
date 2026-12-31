@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlowPilot · Talep yönetimi</title>
+<script>
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+        const saved = localStorage.getItem('flowpilot.theme');
+        document.documentElement.dataset.theme = saved || (systemTheme.matches ? 'dark' : 'light');
+    }
+    applyTheme();
+</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/images/airliner.svg?v=2">
 <link rel="stylesheet" href="/css/flow.css">
 <script defer src="/js/flow.js"></script>
@@ -12,6 +20,10 @@
 <template id="brand"><strong class="brand"><img src="/images/airliner.svg?v=2" width="46" height="46" alt="">FlowPilot</strong></template>
 <main id="gate">
 <section class="welcome">
+<button type="button" id="theme" aria-label="Koyu tema">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+</button>
 <div class="art"><div class="logo"></div><h2>Talepleriniz ve onaylarınız<br>tek yerde.</h2></div>
 <form id="login">
 <div class="logo mobile"></div>
@@ -34,6 +46,7 @@
 <nav><button id="mine">Taleplerim</button><button id="pending">Onayımı bekleyenler</button></nav>
 <div class="line"><input type="search" id="search" placeholder="Talep ara…" aria-label="Talep ara"><select id="filter" aria-label="Durum"></select><button id="refresh" aria-label="Yenile">↻</button></div>
 <p id="notice" role="status"></p>
+<div class="list-head"><span>Talep</span><span>Tarih</span><span>Durum</span></div>
 <section id="list" aria-live="polite"></section>
 </main>
 </div>

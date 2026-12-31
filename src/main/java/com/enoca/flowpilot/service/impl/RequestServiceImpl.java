@@ -4,6 +4,9 @@ import com.enoca.flowpilot.core.entities.Employee;
 import com.enoca.flowpilot.core.entities.Request;
 import com.enoca.flowpilot.core.entities.RequestDetail;
 import com.enoca.flowpilot.core.enums.ApprovalAction;
+import com.enoca.flowpilot.core.enums.ApprovalStepStatus;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.enoca.flowpilot.core.enums.RequestPriority;
 import com.enoca.flowpilot.core.enums.RequestStatus;
 import com.enoca.flowpilot.core.exceptions.BusinessRuleException;
@@ -89,21 +92,7 @@ public class RequestServiceImpl implements RequestService {
         // 1. Giriş yapan kullanıcıyı JWT üzerinden belirle.
         Long currentEmployeeId = currentUserService.getCurrentEmployeeId();
 
-        // 2. Talebi bul.
-        Request request = requestRepository.findByIdWithDetailsAndSteps(requestId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Talep bulunamadı: " + requestId
-                        )
-                );
-
-        // 3. Talebin sahibi ile giriş yapan kullanıcıyı karşılaştır.
-        if (!request.getEmployee().getId().equals(currentEmployeeId)) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.FORBIDDEN,
-                    "Bu talebi onaya sunma yetkiniz yok."
-            );
-        }
+        Request request = lockOwnedRequest(requestId, currentEmployeeId);
 
         // 4. Yalnızca DRAFT talepler onaya sunulabilir.
         if (request.getStatus() != RequestStatus.DRAFT) {
@@ -131,6 +120,33 @@ public class RequestServiceImpl implements RequestService {
         Request savedRequest = requestRepository.save(request);
 
         return RequestMapper.toDto(savedRequest);
+    }
+
+    private Request lockOwnedRequest(Long requestId, Long employeeId) {
+        Request request = requestRepository.lockById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Talep bulunamadı: " + requestId));
+        if (!request.getEmployee().getId().equals(employeeId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Yalnızca talep sahibi bu işlemi yapabilir.");
+        }
+        return request;
+    }
+
+    @Override
+    @Transactional
+    public RequestResponseDto cancelRequest(Long requestId) {
+        Long employeeId = currentUserService.getCurrentEmployeeId();
+        Request request = lockOwnedRequest(requestId, employeeId);
+        if (request.getStatus() != RequestStatus.DRAFT && request.getStatus() != RequestStatus.IN_APPROVAL) {
+            throw new BusinessRuleException("Yalnızca taslak veya onayda olan talepler iptal edilebilir.");
+        }
+
+        request.setStatus(RequestStatus.CANCELLED);
+        request.getSteps().stream()
+                .filter(step -> step.getStatus() == ApprovalStepStatus.PENDING)
+                .forEach(step -> step.setStatus(ApprovalStepStatus.CANCELLED));
+        approvalService.recordHistory(request, employeeId, ApprovalAction.CANCELLED,
+                "Talep sahibi tarafından iptal edildi.");
+        return RequestMapper.toDto(request);
     }
 
     @Override

@@ -12,6 +12,8 @@ public interface RequestService {
     // 2. Draft talebi onaya sunar (Statü IN_APPROVAL olur, adımlar üretilir)
     RequestResponseDto submitRequest(Long requestId);
 
+    RequestResponseDto cancelRequest(Long requestId);
+
     // 3. Talep detaylarını getirir
     RequestResponseDto getRequestDetails(Long requestId);
 

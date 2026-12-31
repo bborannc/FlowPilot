@@ -30,6 +30,11 @@ public class RequestController {
         return ResponseEntity.ok(requestService.submitRequest(id));
     }
 
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<RequestResponseDto> cancelRequest(@PathVariable Long id) {
+        return ResponseEntity.ok(requestService.cancelRequest(id));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<RequestResponseDto> getRequestDetails(@PathVariable Long id) {
         return ResponseEntity.ok(requestService.getRequestDetails(id));

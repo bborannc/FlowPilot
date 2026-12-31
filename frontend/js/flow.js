@@ -8,6 +8,23 @@ const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceA
 const options = map => Object.entries(map).map(([key,value]) => `<option value="${key}">${value}</option>`).join('');
 const date = value => value ? new Date(value).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}) : '';
 const dialog = $('dialog');
+const themeButton = $('#theme');
+function updateTheme() {
+    applyTheme();
+    const dark = document.documentElement.dataset.theme === 'dark';
+    themeButton.setAttribute('aria-pressed', dark);
+    themeButton.title = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
+}
+themeButton.onclick = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    localStorage.setItem('flowpilot.theme', dark ? 'light' : 'dark');
+    updateTheme();
+};
+systemTheme.addEventListener('change', updateTheme);
+window.addEventListener('storage', event => {
+    if (event.key === 'flowpilot.theme') updateTheme();
+});
+updateTheme();
 let token = sessionStorage.getItem('token'), queue = false, rows = [], revision = 0;
 document.querySelectorAll('.logo').forEach(el => el.append($('#brand').content.cloneNode(true)));
 $('#filter').innerHTML = '<option value="">Tüm durumlar</option>' + options(states);
@@ -18,6 +35,8 @@ $('#eye').onclick = () => {
 };
 
 function session(message = '') {
+    if (token) $('#logout').before(themeButton);
+    else $('.welcome').prepend(themeButton);
     $('#gate').hidden = !!token;
     $('#workspace').hidden = !token;
     $('#login [role=alert]').textContent = message;
@@ -204,6 +223,8 @@ function showDetails(id, stepId) {
 
 function display(request, history, stepId, title) {
     const {id, requestType, employeeName, priority, status, details, steps} = request;
+    const canCancel = !stepId && ['DRAFT','IN_APPROVAL'].includes(status);
+    const canDecide = stepId && status === 'IN_APPROVAL';
     const fields = {
         'Talep türü':types[requestType], 'Talep sahibi':employeeName,
         'Durum':states[status], 'Öncelik':priorities[priority], ...details
@@ -217,8 +238,11 @@ function display(request, history, stepId, title) {
             `<dt>${escapeHtml(labels[key] ?? key)}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl>
         ${stepList ? '<h3>Onay adımları</h3>' + stepList : ''}
         ${log ? '<h3>İşlem geçmişi</h3>' + log : ''}
-        ${status === 'DRAFT' ? '<button class="primary" id="submit">Onaya gönder</button>' : ''}
-        ${stepId ? `<form id="decision">
+        ${canCancel ? `<div class="line request-actions">
+            <button class="danger" id="cancelRequest">Talebi iptal et</button>
+            ${status === 'DRAFT' ? '<button class="primary" id="submit">Onaya gönder</button>' : ''}
+        </div>` : ''}
+        ${canDecide ? `<form id="decision">
             <label>Karar notu<textarea name="description" placeholder="Ret için zorunlu"></textarea></label>
             <div class="line"><button class="danger" value="reject">Reddet</button>
             <button class="primary" value="approve">Onayla</button></div></form>` : ''}`);
@@ -226,7 +250,20 @@ function display(request, history, stepId, title) {
         await api('requests/' + id + '/submit',{});
         finish('Talep onaya gönderildi.');
     });
-    if (stepId) $('#decision').onsubmit = event => {
+    if (canCancel) $('#cancelRequest').onclick = () => {
+        openPanel('Talep #' + id + ' iptal edilsin mi?', `
+            <p>${status === 'IN_APPROVAL' ? 'Bekleyen onay adımları kapatılacak. ' : ''}Bu işlem geri alınamaz.</p>
+            <div class="line request-actions">
+                <button id="keepRequest" autofocus>Vazgeç</button>
+                <button class="danger" id="confirmCancel">Talebi iptal et</button>
+            </div>`);
+        $('#keepRequest').onclick = () => display(request, history, stepId, title);
+        $('#confirmCancel').onclick = () => run(dialog, async () => {
+            await api('requests/' + id + '/cancel',{});
+            finish('Talep #' + id + ' iptal edildi.');
+        });
+    };
+    if (canDecide) $('#decision').onsubmit = event => {
         event.preventDefault();
         const action = event.submitter.value;
         const description = event.target.description.value.trim();

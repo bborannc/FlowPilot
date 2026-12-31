@@ -68,6 +68,7 @@ class ApprovalServiceImplTest {
     void yetkisizCalisanOnayAdiminiOnaylayamamali() {
         ApprovalStep step = mock(ApprovalStep.class);
 
+        when(requestRepository.lockByStepId(14L)).thenReturn(Optional.of(mock(Request.class)));
         when(stepRepository.findById(14L))
                 .thenReturn(Optional.of(step));
 
@@ -96,6 +97,7 @@ class ApprovalServiceImplTest {
         ApprovalStep previousStep = mock(ApprovalStep.class);
         Request request = mock(Request.class);
 
+        when(requestRepository.lockByStepId(14L)).thenReturn(Optional.of(mock(Request.class)));
         when(stepRepository.findById(14L))
                 .thenReturn(Optional.of(currentStep));
 
@@ -131,6 +133,7 @@ class ApprovalServiceImplTest {
     void zatenOnaylanmisAdimTekrarOnaylanamamali() {
         ApprovalStep step = mock(ApprovalStep.class);
 
+        when(requestRepository.lockByStepId(14L)).thenReturn(Optional.of(mock(Request.class)));
         when(stepRepository.findById(14L))
                 .thenReturn(Optional.of(step));
 

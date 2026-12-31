@@ -4,5 +4,6 @@ public enum ApprovalAction {
     CREATED,
     APPROVED,
     REJECTED,
+    CANCELLED,
     DELEGATED
 }

@@ -79,12 +79,7 @@ public class ApprovalServiceImpl implements ApprovalService {
     @Transactional
     public void approveStep(Long stepId, ApproveRequestDto dto) {
 
-        ApprovalStep step = stepRepository.findById(stepId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Onay adımı bulunamadı: " + stepId
-                        )
-                );
+        ApprovalStep step = loadStepForDecision(stepId);
 
         // 1. Onaylayan kullanıcının gerçekten yetkili olduğunu doğrula.
         approvalAuthorizationService.assertCanActOnStep(step);
@@ -158,12 +153,7 @@ public class ApprovalServiceImpl implements ApprovalService {
             );
         }
 
-        ApprovalStep step = stepRepository.findById(stepId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Onay adımı bulunamadı: " + stepId
-                        )
-                );
+        ApprovalStep step = loadStepForDecision(stepId);
 
         // Kullanıcının bu onay adımına atanmış olup olmadığını kontrol et.
         approvalAuthorizationService.assertCanActOnStep(step);
@@ -249,6 +239,12 @@ public class ApprovalServiceImpl implements ApprovalService {
                         .build()
                 )
                 .collect(Collectors.toList());
+    }
+
+    private ApprovalStep loadStepForDecision(Long stepId) {
+        return requestRepository.lockByStepId(stepId)
+                .flatMap(request -> stepRepository.findById(stepId))
+                .orElseThrow(() -> new ResourceNotFoundException("Onay adımı bulunamadı: " + stepId));
     }
 
     private boolean isPreviousStepsCompleted(ApprovalStep currentStep) {

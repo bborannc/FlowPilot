@@ -1,20 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 560">
+<style>
+  #stars{display:none}
+  @media (prefers-color-scheme:dark){
+    #sky stop:first-child{stop-color:#102537}
+    #sky stop:nth-child(2){stop-color:#254964}
+    #sky stop:last-child{stop-color:#426979}
+    #hill stop:first-child{stop-color:#0c2936}
+    #hill stop:last-child{stop-color:#165361}
+    #stars{display:block}
+    #cloud{opacity:.1}
+    #sun{fill:#fff3cd}
+    #route{stroke:#74decc}
+    #mountains path:nth-child(1){fill:#426980}
+    #mountains path:nth-child(2){fill:#316074}
+    #mountains path:nth-child(3){fill:#23596b}
+    #mountains path:last-child{fill:#0b3545}
+  }
+</style>
 <defs>
  <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#a7e4dc"/><stop offset=".65" stop-color="#e2f6e9"/><stop offset="1" stop-color="#fff3c7"/></linearGradient>
  <linearGradient id="hill" x2="1" y2=".4"><stop stop-color="#00545c"/><stop offset="1" stop-color="#159383"/></linearGradient>
  <path id="cloud" d="M0 0q2-13 26-14a27 27 0 0 1 53-6q26-4 29 12Q130-9 133 0Z" fill="white" opacity=".65"/>
 </defs>
 <path fill="url(#sky)" d="M0 0h460v560H0z"/>
-<circle cx="345" cy="315" r="64" fill="#ffe19a"/>
+<path id="stars" stroke="#dbf6ff" stroke-width="2.4" stroke-linecap="round" opacity=".8"
+      d="M28 120h.1M82 158h.1M112 104h.1M147 137h.1M215 61h.1M255 31h.1M321 79h.1M408 53h.1M449 99h.1M138 254h.1M66 280h.1M392 209h.1M359 177h.1M276 268h.1M189 88h.1"/>
+<circle id="sun" cx="345" cy="315" r="64" fill="#ffe19a"/>
 <use href="#cloud" transform="translate(347 162) scale(.74)"/>
 <use href="#cloud" transform="translate(-39 201)"/>
 <use href="#cloud" transform="translate(221 301) scale(.67)"/>
+<g id="mountains">
 <path fill="#a0dcd0" d="M0 356 65 301 95 319 153 285 250 360 278 341 305 347 411 271 460 303V560H0"/>
 <path fill="#63c3b6" d="M0 290Q60 302 154 358T365 371L460 324V560H0"/>
 <path fill="#30a99e" d="M460 303Q361 327 284 372T0 426V560H460"/>
 <path fill="url(#hill)" d="M0 345Q81 350 223 421T460 483V560H0"/>
 <path fill="#004950" d="M460 384Q366 393 221 480T0 529V560H460"/>
-<path d="M-12 266C98 315 156 197 85 202S95 277 180 211" fill="none" stroke="#167e78" stroke-width="2.6" stroke-dasharray="6 8" stroke-linecap="round"/>
+</g>
+<path id="route" d="M-12 266C98 315 156 197 85 202S95 277 180 211" fill="none" stroke="#167e78" stroke-width="2.6" stroke-dasharray="6 8" stroke-linecap="round"/>
 <defs>
   <linearGradient id="body" x2="0" y2="1">
     <stop stop-color="#fff"/><stop offset=".47" stop-color="#f8ffff"/>

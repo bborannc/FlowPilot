@@ -1,8 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="17" fill="#007b70"/>
-  <g transform="rotate(42 32 32)" fill="white">
-    <path d="M32 3Q28 5 28 13L28 23 5 38V43L28 35 29 49 21 55V59L32 56 43 59V55L35 49 36 35 59 43V38L36 23V13Q36 5 32 3Z"/>
-    <rect x="16" y="26" width="5" height="10" rx="2"/>
-    <rect x="43" y="26" width="5" height="10" rx="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="145 51 270 270">
+<defs>
+  <linearGradient id="body" x2="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".47" stop-color="#f8ffff"/>
+    <stop offset=".78" stop-color="#bcdddf"/><stop offset="1" stop-color="#76a9b3"/>
+  </linearGradient>
+  <linearGradient id="teal" x2=".3" y2="1">
+    <stop stop-color="#1ac2ac"/><stop offset="1" stop-color="#005565"/>
+  </linearGradient>
+  <linearGradient id="wing" x2=".6" y2="1">
+    <stop stop-color="#8fbfc5"/><stop offset=".52" stop-color="#f5ffff"/><stop offset="1" stop-color="#bad9df"/>
+  </linearGradient>
+  <g id="engine">
+    <path d="M-9-5H5V5H-9Z" fill="#365965"/>
+    <path d="M0-8Q12-13 32-11V11Q8 11 0 8Z" fill="url(#teal)"/>
+    <ellipse cx="32" rx="6" ry="11" fill="#e1f3f3"/>
+    <ellipse cx="32" rx="4.5" ry="9" fill="#123f50"/>
+    <ellipse cx="31" rx="1.7" ry="3.3" fill="#8ebdc4"/>
+    <path d="M4-6L27-9 26-6Z" fill="#74eddb"/>
   </g>
+</defs>
+<g transform="translate(177 214) rotate(-24)">
+  <!-- Far wing and engine -->
+  <path d="M108-9 61-82 74-82 166-11Z" fill="url(#wing)" stroke="#147679" stroke-width="4" paint-order="stroke"/>
+  <path d="M61-82 53-97 59-96 74-82Z" fill="url(#teal)"/>
+  <use href="#engine" transform="translate(119 -34) scale(.77)"/>
+  <!-- Tail fin -->
+  <path d="M13-4 3-65Q4-68 15-66L65-8Z" fill="url(#teal)"/>
+  <path d="M10-48Q17-33 42-24L54-11 14-20Z" fill="#56dfc8"/>
+  <path d="M14-11 5-9 0-7Q0-2 27 4Q68 21 105 21H196Q237 21 248 9Q254 2 239-6Q225-21 201-21H99Q57-21 14-11Z" fill="url(#body)" stroke="#09656c" stroke-width="5" paint-order="stroke"/>
+  <path d="M7-8Q61 13 130 12Q217 13 247 5Q233 20 195 21H104Q58 20 7-5Z" fill="url(#teal)"/>
+  <path d="M8-8Q72 10 118 7Q60 13 8-8Z" fill="#14bbac"/>
+  <path d="M218-14 229-13 238-6 221-7ZM211-13 215-14 218-7 211-7Z" fill="#153f51"/>
+  <path d="M62-5H194" stroke="#28596a" stroke-width="4.5" stroke-dasharray=".5 8.2" stroke-linecap="round"/>
+  <g fill="none" stroke="#80aeb5">
+    <rect x="48" y="-11" width="7" height="14" rx="2"/>
+    <rect x="198" y="-13" width="8" height="17" rx="2"/>
+  </g>
+  <!-- Near wing, swept stabilizer and nacelle -->
+  <path d="M23-6 51-4 8 15H-9Z" fill="url(#wing)" stroke="#147679" stroke-width="4" paint-order="stroke"/>
+  <path d="M105 2 161 3 57 63 36 62Z" fill="url(#wing)" stroke="#147679" stroke-width="4" paint-order="stroke"/>
+  <path d="M105 3 113 4 43 61 36 62Z" fill="#fff"/>
+  <path d="M36 62 17 51 21 60Q29 67 57 63Z" fill="url(#teal)"/>
+  <path d="M109 24 134 15 146 38H117Z" fill="#709da7"/>
+  <use href="#engine" transform="translate(111 38) scale(1.13)"/>
+</g>
 </svg>

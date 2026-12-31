@@ -68,6 +68,7 @@ function session(message = '') {
 
 function logout(message) {
     revision++;
+    setPendingCount(null);
     token = null;
     rows = [];
     for (const key of ['email','token']) sessionStorage.removeItem(key);
@@ -94,7 +95,7 @@ async function api(path, data) {
     const response = await fetch('/api/' + path, {
         method:data ? 'POST':'GET', headers, body:JSON.stringify(data)
     });
-    if (response.status === 401 && token) logout('Oturumunuz sona erdi. Lütfen yeniden giriş yapın.');
+    if (response.status === 401 && token && headers.Authorization === 'Bearer ' + token) logout('Oturumunuz sona erdi. Lütfen yeniden giriş yapın.');
     const json = response.headers.get('content-type')?.includes('json');
     const result = json ? await response.json() : await response.text();
     if (!response.ok) throw Error(result?.message || 'İşlem tamamlanamadı. Tekrar deneyin.');
@@ -141,13 +142,30 @@ function switchView(showQueue) {
     refresh();
 }
 
+function setPendingCount(steps) {
+    const count = steps ? new Set(steps.map(step => step.requestId)).size : null;
+    const badge = $('#pendingCount');
+    badge.hidden = count === null;
+    badge.textContent = count ?? '';
+    badge.classList.toggle('empty', count === 0);
+    const label = count === null ? 'Onayımı bekleyenler' : `Onayımı bekleyenler: ${count} talep`;
+    $('#pending').title = label;
+    $('#pending').setAttribute('aria-label', label);
+}
+
 async function refresh(message = '') {
     const current = ++revision;
     rows = null;
     $('#notice').textContent = message;
     $('#list').innerHTML = '<p>Yükleniyor…</p>';
     try {
-        const data = await api(queue ? 'approvals/pending' : 'requests/my-requests');
+        const pending = api('approvals/pending');
+        pending.then(steps => {
+            if (current === revision) setPendingCount(steps);
+        }, () => {
+            if (current === revision) setPendingCount(null);
+        });
+        const data = await (queue ? pending : api('requests/my-requests'));
         if (current !== revision) return;
         rows = data;
         render();

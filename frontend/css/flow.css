@@ -73,6 +73,10 @@ header,#hideMenu{display:none}
 #sidebar svg{flex:none}
 #sidebar nav,.side-bottom{display:grid;gap:6px}
 #sidebar nav [aria-pressed=true]{color:var(--green);background:var(--hover)}
+#sidebar nav #pending{position:relative;gap:8px;text-align:left}
+#pendingCount{margin-left:auto;min-width:22px;padding:0 6px;border-radius:20px;background:var(--green);color:var(--surface);font:600 13px/22px "Segoe UI",sans-serif;text-align:center}
+#pendingCount.empty{background:var(--hover);color:var(--muted)}
+.folded #pendingCount{position:absolute;top:-4px;right:-6px;min-width:18px;padding:0 4px;font-size:11px;line-height:18px}
 .side-bottom{margin-top:auto;border-top:1px solid var(--edge);padding-top:14px}
 #account{font:inherit;font-weight:600;color:var(--muted);padding:8px 4px;text-align:center;overflow-wrap:anywhere}
 .side-bottom #theme{display:flex;justify-content:flex-start;padding:12px;color:var(--muted)}

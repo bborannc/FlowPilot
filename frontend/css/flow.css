@@ -40,7 +40,7 @@ button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid #53c9bc;outline-offset:2px}
 .primary{background:var(--green);border-color:transparent;color:white}
 .primary:hover{background:#005e55}
-.brand,.primary,.line,header .wrap,nav,.field{display:flex;align-items:center;gap:12px}
+.brand,.primary,.line,.field{display:flex;align-items:center;gap:12px}
 .brand{font-size:24px;letter-spacing:-1px;color:var(--brand)}
 .primary{justify-content:center}
 #gate{min-height:100dvh;display:grid;place-items:center;padding:24px}
@@ -60,13 +60,38 @@ svg:not(.brand svg){width:20px;height:20px;fill:none;stroke:currentColor;stroke-
 .mobile{display:none}
 [role=alert]:not(:empty),.danger{color:#b32d40}
 [role=alert]:not(:empty),#notice:not(:empty){margin-top:16px}
-.wrap{width:min(1080px,92%);margin:auto}
-header{background:var(--surface);border-bottom:1px solid var(--edge);padding:16px 0;margin-bottom:42px}
-#account{margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workspace{display:grid;grid-template-columns:264px minmax(0,1fr)}
+.wrap{width:min(1080px,92%);margin:40px auto 0}
 .line{justify-content:space-between}
-nav{border-bottom:1px solid var(--edge);margin:24px 0;gap:24px}
-nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 0;color:var(--muted)}
-nav [aria-pressed=true]{color:var(--green);border-color:currentColor}
+.wrap>.line:first-child{margin-bottom:26px}
+#create{flex:none}
+header,#hideMenu{display:none}
+#sidebar{position:sticky;top:0;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;gap:30px;background:var(--surface);border-right:1px solid var(--edge);padding:24px 16px}
+.side-top,header{align-items:center;gap:8px}
+.side-top{display:flex;justify-content:space-between}
+.side-top button,header button,#sidebar nav button,.side-bottom button{display:flex;align-items:center;gap:12px;padding:12px;border:none;color:var(--muted)}
+#sidebar svg{flex:none}
+#sidebar nav,.side-bottom{display:grid;gap:6px}
+#sidebar nav [aria-pressed=true]{color:var(--green);background:var(--hover)}
+.side-bottom{margin-top:auto;border-top:1px solid var(--edge);padding-top:14px}
+#account{font:inherit;font-weight:600;color:var(--muted);padding:8px 4px;text-align:center;overflow-wrap:anywhere}
+.side-bottom #theme{display:flex;justify-content:flex-start;padding:12px;color:var(--muted)}
+.side-bottom #theme::after{content:"Koyu temaya geç"}
+[data-theme=dark] .side-bottom #theme::after{content:"Açık temaya geç"}
+#workspace.folded{grid-template-columns:80px minmax(0,1fr)}
+.folded #sidebar :is(.logo,span),.folded .side-bottom #theme::after{display:none}
+.folded #sidebar button{justify-content:center;width:100%}
+.folded #collapse svg{transform:rotate(180deg)}
+#drawer{padding:0;margin:0;width:min(300px,90vw);height:100dvh;max-height:none;border-radius:0 16px 16px 0}
+body:has(#drawer[open]){overflow:hidden}
+@media(max-width:960px){
+    #workspace,#workspace.folded{display:block}
+    header{position:sticky;top:0;z-index:1;display:flex;background:var(--surface);padding:8px 3%;border-bottom:1px solid var(--edge)}
+    header #theme{margin-left:auto}
+    #hideMenu{display:flex}
+    #collapse{display:none}
+    .wrap{margin-top:24px}
+}
 #search{flex:1;max-width:380px;margin-right:auto}
 #refresh,#close{font-size:22px;line-height:1}
 #list{background:var(--surface);border:1px solid var(--edge);border-radius:14px;margin:0 0 50px;overflow:hidden}
@@ -96,21 +121,18 @@ dd{margin:0;white-space:pre-wrap}
 article{border-top:1px solid var(--edge);padding:10px 0}
 @media(max-width:760px){
 .welcome{display:block;max-width:440px}
-.art,#account{display:none}
+.art{display:none}
 .mobile{display:block;margin-bottom:36px}
 #gate{padding:14px}
 #login{width:86%}
-header .wrap{gap:8px}
-header #theme{margin-left:auto}
 .welcome #theme{top:36px;right:7%}
 .brand{font-size:21px;gap:6px}
 header .brand img{width:36px;height:36px}
 #logout{white-space:nowrap}
-header{margin-bottom:24px}
+#viewTitle{line-height:1.2}
 h1{font-size:23px}
 .line{gap:7px}
 button,input,select{padding:10px}
-nav{gap:16px;font-size:14px}
 .list-head,.row{grid-template-columns:minmax(0,1fr) 80px 88px;gap:6px}
 .list-head{padding:16px 11px 8px}
 .row{padding:15px 10px;font-size:14px}

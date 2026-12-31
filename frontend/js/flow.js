@@ -7,7 +7,10 @@ const labels = {...states, PENDING:'Bekliyor', CREATED:'Oluşturuldu', DELEGATED
 const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const options = map => Object.entries(map).map(([key,value]) => `<option value="${key}">${value}</option>`).join('');
 const date = value => value ? new Date(value).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}) : '';
-const dialog = $('dialog');
+const dialog = $('#panel');
+const drawer = $('#drawer');
+const sidebar = $('#sidebar');
+const compact = matchMedia('(max-width: 960px)');
 const themeButton = $('#theme');
 function updateTheme() {
     applyTheme();
@@ -34,9 +37,28 @@ $('#eye').onclick = () => {
     $('#eye').setAttribute('aria-pressed',visible);
 };
 
+function layoutMenu() {
+    drawer.close();
+    if (compact.matches) drawer.append(sidebar);
+    else $('#workspace main').before(sidebar);
+    if (!token) $('.welcome').prepend(themeButton);
+    else if (compact.matches) $('header').append(themeButton);
+    else $('#account').before(themeButton);
+}
+compact.addEventListener('change', layoutMenu);
+$('#menu').onclick = () => drawer.showModal();
+$('#hideMenu').onclick = () => drawer.close();
+drawer.onclick = event => {
+    if (event.target === drawer) drawer.close();
+};
+$('#collapse').onclick = () => {
+    const folded = $('#workspace').classList.toggle('folded');
+    $('#collapse').setAttribute('aria-expanded', !folded);
+    $('#collapse').setAttribute('aria-label', folded ? 'Menüyü genişlet' : 'Menüyü daralt');
+};
+
 function session(message = '') {
-    if (token) $('#logout').before(themeButton);
-    else $('.welcome').prepend(themeButton);
+    layoutMenu();
     $('#gate').hidden = !!token;
     $('#workspace').hidden = !token;
     $('#login [role=alert]').textContent = message;
@@ -55,6 +77,7 @@ function logout(message) {
     session(message);
 }
 $('#logout').onclick = () => {
+    drawer.close();
     openPanel('Çıkış yapmak istediğinize emin misiniz?', `
         <div class="line">
             <button id="cancelLogout" autofocus>İptal</button>
@@ -107,6 +130,9 @@ $('#login').onsubmit = event => {
 };
 
 function switchView(showQueue) {
+    drawer.close();
+    $('#viewTitle').textContent = showQueue ? 'Onayımı bekleyenler' : 'Taleplerim';
+    window.scrollTo(0, 0);
     queue = showQueue;
     $('#mine').setAttribute('aria-pressed',!queue);
     $('#pending').setAttribute('aria-pressed',queue);

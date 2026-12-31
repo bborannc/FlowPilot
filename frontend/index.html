@@ -40,15 +40,33 @@
 </section>
 </main>
 <div id="workspace" hidden>
-<header><div class="wrap"><div class="logo"></div><span id="account"></span><button id="logout">Çıkış yap</button></div></header>
+<header>
+    <button id="menu" aria-label="Menüyü aç" aria-haspopup="dialog" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="logo"></div>
+</header>
+<aside id="sidebar">
+    <div class="side-top">
+        <div class="logo"></div>
+        <button id="collapse" aria-label="Menüyü daralt" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button>
+        <button id="hideMenu" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <nav aria-label="Talep yönetimi">
+        <button id="mine" title="Taleplerim" aria-label="Taleplerim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg><span>Taleplerim</span></button>
+        <button id="pending" title="Onayımı bekleyenler" aria-label="Onayımı bekleyenler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Onayımı bekleyenler</span></button>
+    </nav>
+    <div class="side-bottom">
+        <span id="account"></span>
+        <button id="logout" title="Çıkış yap" aria-label="Çıkış yap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>Çıkış yap</span></button>
+    </div>
+</aside>
 <main class="wrap">
-<div class="line"><h1>Talep yönetimi</h1><button class="primary" id="create">＋ Yeni talep</button></div>
-<nav><button id="mine">Taleplerim</button><button id="pending">Onayımı bekleyenler</button></nav>
+<div class="line"><h1 id="viewTitle">Taleplerim</h1><button class="primary" id="create">＋ Yeni talep</button></div>
 <div class="line"><input type="search" id="search" placeholder="Talep ara…" aria-label="Talep ara"><select id="filter" aria-label="Durum"></select><button id="refresh" aria-label="Yenile">↻</button></div>
 <p id="notice" role="status"></p>
 <div class="list-head"><span>Talep</span><span>Tarih</span><span>Durum</span></div>
 <section id="list" aria-live="polite"></section>
 </main>
 </div>
-<dialog><div class="line"><h2></h2><button id="close" aria-label="Kapat">×</button></div><div id="content"></div><div role="alert"></div></dialog>
+<dialog id="panel"><div class="line"><h2></h2><button id="close" aria-label="Kapat">×</button></div><div id="content"></div><div role="alert"></div></dialog>
+<dialog id="drawer" aria-label="Ana menü"></dialog>
 </body></html>

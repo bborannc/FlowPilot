@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowPilot · Talep yönetimi</title>
+<link rel="icon" type="image/svg+xml" href="/images/airliner.svg">
+<link rel="stylesheet" href="/css/flow.css">
+<script defer src="/js/flow.js"></script>
+</head>
+<body>
+<template id="brand"><strong class="brand"><img src="/images/airliner.svg" width="34" height="34" alt="">FlowPilot</strong></template>
+<main id="gate">
+<section class="welcome">
+<div class="art"><div class="logo"></div><h2>Talepleriniz ve onaylarınız<br>tek yerde.</h2></div>
+<form id="login">
+<div class="logo mobile"></div>
+<h1>Hoş geldiniz</h1>
+<p>Devam etmek için hesabınıza giriş yapın.</p>
+<label for="email">E-posta adresi</label>
+<div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><input id="email" type="email" name="email" autocomplete="username" placeholder="ornek@sirket.com" required></div>
+<label for="password">Şifre</label>
+<div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg><input id="password" name="password" type="password" placeholder="Şifrenizi girin" autocomplete="current-password" required>
+<button id="eye" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<button class="primary">Giriş yap <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div role="alert"></div>
+</form>
+</section>
+</main>
+<div id="workspace" hidden>
+<header><div class="wrap"><div class="logo"></div><span id="account"></span><button id="logout">Çıkış yap</button></div></header>
+<main class="wrap">
+<div class="line"><h1>Talep yönetimi</h1><button class="primary" id="create">＋ Yeni talep</button></div>
+<nav><button id="mine">Taleplerim</button><button id="pending">Onayımı bekleyenler</button></nav>
+<div class="line"><input type="search" id="search" placeholder="Talep ara…" aria-label="Talep ara"><select id="filter" aria-label="Durum"></select><button id="refresh" aria-label="Yenile">↻</button></div>
+<p id="notice" role="status"></p>
+<section id="list" aria-live="polite"></section>
+</main>
+</div>
+<dialog><div class="line"><h2></h2><button id="close" aria-label="Kapat">×</button></div><div id="content"></div><div role="alert"></div></dialog>
+</body></html>

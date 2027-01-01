@@ -39,6 +39,8 @@ $('#eye').onclick = () => {
 
 function layoutMenu() {
     drawer.close();
+    if (compact.matches) $('header').append($('#bell'));
+    else $('#sidebar nav').append($('#bell'));
     if (compact.matches) drawer.append(sidebar);
     else $('#workspace main').before(sidebar);
     if (!token) $('.welcome').prepend(themeButton);
@@ -59,6 +61,7 @@ $('#collapse').onclick = () => {
 
 function session(message = '') {
     layoutMenu();
+    inbox.session(token);
     $('#gate').hidden = !!token;
     $('#workspace').hidden = !token;
     $('#login [role=alert]').textContent = message;
@@ -153,11 +156,13 @@ function setPendingCount(steps) {
     $('#pending').setAttribute('aria-label', label);
 }
 
-async function refresh(message = '') {
+async function refresh(message = '', background = false) {
     const current = ++revision;
-    rows = null;
-    $('#notice').textContent = message;
-    $('#list').innerHTML = '<p>Yükleniyor…</p>';
+    if (!background) {
+        rows = null;
+        $('#notice').textContent = message;
+        $('#list').innerHTML = '<p>Yükleniyor…</p>';
+    }
     try {
         const pending = api('approvals/pending');
         pending.then(steps => {
@@ -318,4 +323,5 @@ function display(request, history, stepId, title) {
         });
     };
 }
+const inbox = createInbox();
 session();

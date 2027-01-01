@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
 
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/flow.css", "/js/flow.js", "/images/flight.svg", "/images/airliner.svg").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/flow.css", "/js/flow.js", "/js/notifications.js", "/images/flight.svg", "/images/airliner.svg").permitAll();
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll();
                     if (environment.matchesProfiles("local")) {
                         auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();

@@ -51,12 +51,15 @@ class RequestServiceImplTest {
     @Mock
     private CurrentUserService currentUserService;
 
+    @Mock
+    private com.enoca.flowpilot.service.NotificationService notifications;
+
     private RequestServiceImpl requestService;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
         var authorization = new com.enoca.flowpilot.security.ApprovalAuthorizationService(currentUserService, employeeService);
-        requestService = new RequestServiceImpl(requestRepository, employeeService, approvalService,
+        requestService = new RequestServiceImpl(requestRepository, notifications, employeeService, approvalService,
                 policyRegistry, currentUserService, authorization);
     }
 

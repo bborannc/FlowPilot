@@ -14,6 +14,7 @@
 </script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/images/airliner.svg?v=2">
 <link rel="stylesheet" href="/css/flow.css">
+<script defer src="/js/notifications.js"></script>
 <script defer src="/js/flow.js"></script>
 </head>
 <body>
@@ -53,6 +54,10 @@
     <nav aria-label="Talep yönetimi">
         <button id="mine" title="Taleplerim" aria-label="Taleplerim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg><span>Taleplerim</span></button>
         <button id="pending" title="Onayımı bekleyenler" aria-label="Onayımı bekleyenler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Onayımı bekleyenler</span><b id="pendingCount" hidden></b></button>
+        <button id="bell" aria-label="Bildirimler" aria-haspopup="dialog" aria-controls="inbox">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2v1"/></svg>
+            <span>Bildirimler</span><b id="unread" hidden></b>
+        </button>
     </nav>
     <div class="side-bottom">
         <span id="account"></span>
@@ -69,4 +74,15 @@
 </div>
 <dialog id="panel"><div class="line"><h2></h2><button id="close" aria-label="Kapat">×</button></div><div id="content"></div><div role="alert"></div></dialog>
 <dialog id="drawer" aria-label="Ana menü"></dialog>
+<dialog id="inbox" aria-labelledby="inboxTitle">
+    <div class="line"><h2 id="inboxTitle">Bildirimler</h2><button id="closeInbox" aria-label="Kapat">×</button></div>
+    <div class="line inbox-tools">
+        <small id="inboxSummary" role="status"></small>
+        <button id="readAll">Tümünü okundu işaretle</button>
+    </div>
+    <p id="inboxError" role="alert"></p>
+    <div id="messages"></div>
+    <button id="older" hidden>Daha önceki bildirimler</button>
+</dialog>
+<div aria-live="polite"><div id="toast" hidden></div></div>
 </body></html>

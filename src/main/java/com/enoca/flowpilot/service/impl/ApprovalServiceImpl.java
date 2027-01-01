@@ -1,5 +1,7 @@
 package com.enoca.flowpilot.service.impl;
 
+import com.enoca.flowpilot.service.NotificationService;
+
 import com.enoca.flowpilot.core.entities.*;
 import com.enoca.flowpilot.core.enums.ApprovalAction;
 import com.enoca.flowpilot.core.enums.ApprovalStepStatus;
@@ -34,6 +36,7 @@ public class ApprovalServiceImpl implements ApprovalService {
     private final ApprovalStepRepository stepRepository;
     private final ApprovalHistoryRepository historyRepository;
     private final RequestRepository requestRepository;
+    private final NotificationService notifications;
     private final RoleRepository roleRepository;
     private final EmployeeService employeeService;
     private final ApprovalAuthorizationService approvalAuthorizationService;
@@ -125,6 +128,7 @@ public class ApprovalServiceImpl implements ApprovalService {
         List<ApprovalStep> allSteps =
                 stepRepository.findByRequestIdOrderByStepOrderAsc(request.getId());
 
+        notifications.decided(step, allSteps);
         boolean hasPendingSteps = allSteps.stream()
                 .anyMatch(s -> s.getStatus() == ApprovalStepStatus.PENDING);
 
@@ -187,6 +191,7 @@ public class ApprovalServiceImpl implements ApprovalService {
         List<ApprovalStep> allSteps =
                 stepRepository.findByRequestIdOrderByStepOrderAsc(request.getId());
 
+        notifications.decided(step, allSteps);
         for (ApprovalStep otherStep : allSteps) {
             if (otherStep.getStatus() == ApprovalStepStatus.PENDING) {
                 otherStep.setStatus(ApprovalStepStatus.CANCELLED);

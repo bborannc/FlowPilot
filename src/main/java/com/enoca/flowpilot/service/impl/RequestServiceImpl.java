@@ -1,5 +1,7 @@
 package com.enoca.flowpilot.service.impl;
 
+import com.enoca.flowpilot.service.NotificationService;
+
 import com.enoca.flowpilot.core.entities.Employee;
 import com.enoca.flowpilot.core.entities.Request;
 import com.enoca.flowpilot.core.entities.RequestDetail;
@@ -35,6 +37,7 @@ import java.util.stream.Collectors;
 public class RequestServiceImpl implements RequestService {
 
     private final RequestRepository requestRepository;
+    private final NotificationService notifications;
     private final EmployeeService employeeService;
     private final ApprovalService approvalService;
     private final ApprovalPolicyRegistry policyRegistry;
@@ -116,6 +119,7 @@ public class RequestServiceImpl implements RequestService {
         policy.applyPolicy(request);
 
         request.setStatus(RequestStatus.IN_APPROVAL);
+        notifications.submitted(request);
 
         Request savedRequest = requestRepository.save(request);
 
@@ -140,6 +144,7 @@ public class RequestServiceImpl implements RequestService {
             throw new BusinessRuleException("Yalnızca taslak veya onayda olan talepler iptal edilebilir.");
         }
 
+        notifications.cancelling(request);
         request.setStatus(RequestStatus.CANCELLED);
         request.getSteps().stream()
                 .filter(step -> step.getStatus() == ApprovalStepStatus.PENDING)

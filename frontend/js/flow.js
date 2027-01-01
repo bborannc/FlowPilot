@@ -40,7 +40,7 @@ $('#eye').onclick = () => {
 function layoutMenu() {
     drawer.close();
     if (compact.matches) $('header').append($('#bell'));
-    else $('#sidebar nav').append($('#bell'));
+    else $('#sidebar nav').prepend($('#bell'));
     if (compact.matches) drawer.append(sidebar);
     else $('#workspace main').before(sidebar);
     if (!token) $('.welcome').prepend(themeButton);

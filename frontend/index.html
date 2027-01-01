@@ -52,7 +52,7 @@
         <button id="hideMenu" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <nav aria-label="Talep yönetimi">
-        <button id="bell" aria-label="Bildirimler" aria-haspopup="dialog" aria-controls="inbox">
+        <button id="bell" aria-label="Bildirimler" aria-haspopup="dialog" aria-controls="inbox" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2v1"/></svg>
             <span>Bildirimler</span><b id="unread" hidden></b>
         </button>
@@ -75,10 +75,12 @@
 <dialog id="panel"><div class="line"><h2></h2><button id="close" aria-label="Kapat">×</button></div><div id="content"></div><div role="alert"></div></dialog>
 <dialog id="drawer" aria-label="Ana menü"></dialog>
 <dialog id="inbox" aria-labelledby="inboxTitle">
+    <div class="inbox-heading">
     <div class="line"><h2 id="inboxTitle">Bildirimler</h2><button id="closeInbox" aria-label="Kapat">×</button></div>
     <div class="line inbox-tools">
         <small id="inboxSummary" role="status"></small>
         <button id="readAll">Tümünü okundu işaretle</button>
+    </div>
     </div>
     <p id="inboxError" role="alert"></p>
     <div id="messages"></div>

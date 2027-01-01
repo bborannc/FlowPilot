@@ -89,10 +89,30 @@ function createInbox() {
         }
     }
 
+    const wide = matchMedia('(min-width: 1100px)');
+    function showInbox() {
+        if (wide.matches) panel.show();
+        else panel.showModal();
+        bell.setAttribute('aria-expanded', 'true');
+    }
+    wide.addEventListener('change', () => {
+        if (!panel.open) return;
+        const position = panel.scrollTop;
+        panel.close();
+        showInbox();
+        panel.scrollTop = position;
+    });
+    panel.onclose = () => bell.setAttribute('aria-expanded', panel.open);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && panel.open && !document.querySelector('dialog:modal')) {
+            panel.close();
+        }
+    });
     bell.onclick = () => {
+        if (panel.open) return panel.close();
         drawer.close();
         toast.hidden = true;
-        panel.showModal();
+        showInbox();
         load();
     };
     $('#closeInbox').onclick = () => panel.close();
